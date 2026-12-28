@@ -7,7 +7,7 @@
 <title>Dashboard Fundraising DM 2026</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b7a5e'/%3E%3Cpath d='M4 12V8m4 4V4m4 8V6' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <script>try{const m=localStorage.getItem('dm-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch{}</script>
-<link rel="stylesheet" href="assets/app.css?v=3">
+<link rel="stylesheet" href="assets/app.css?v=4">
 </head>
 <body>
 <nav class="sisi" id="sisi" aria-label="Menu utama">
@@ -38,7 +38,7 @@
     <section class="dua" id="s-ringkasan" data-judul="Ringkasan" hidden>
       <p class="pembuka">Terkumpul <b data-isi="tahun">—</b> dari web dan CRM sepanjang tahun ini. <b data-isi="puncak">—</b> menyumbang <b data-isi="porsi">—</b> dari jumlah itu.</p>
       <div class="kpi" id="kpi"></div>
-      <div class="kartu"><h2>Himpunan per bulan</h2><p>Donasi web yang dibayar ditambah transfer CRM. Klik batang untuk memilih bulan.</p><div class="legenda"><span><i style="background:var(--c1)"></i>Web</span><span><i style="background:var(--c2)"></i>CRM</span></div><div class="grafik" data-grafik="bulan"></div></div>
+      <div class="kartu"><h2>Himpunan per bulan</h2><p>Donasi web yang dibayar ditambah transfer CRM. Klik batang untuk memilih bulan.</p><div class="legenda"><span><i style="background:var(--c1)"></i>Web</span><span><i style="background:var(--c2)"></i>CRM</span><span id="lgPutus"><i class="putus"></i>Bulan belum penuh</span></div><div class="grafik" data-grafik="bulan"></div></div>
       <div class="kartu"><h2>Himpunan per kategori</h2><p>Web dan CRM, mengikuti periode yang dipilih</p><div class="grafik" data-grafik="kategori"></div></div>
     </section>
     <section id="s-tren" data-judul="Tren harian" hidden><div class="kartu"><h2>Donasi web per hari</h2><p>Menurut tanggal transaksi dibuat, hanya yang dibayar</p><div class="grafik" data-grafik="hari"></div></div></section>
@@ -47,14 +47,15 @@
       <div class="kartu"><h2>Rincian</h2><div class="gulir"><table data-tabel="target"></table></div></div></section>
     <section class="dua rata" id="s-iklan" data-judul="Iklan dan ROAS" hidden>
       <div class="kartu"><h2>Biaya iklan dan donasi web</h2><p>Donasi dihitung pada tanggal yang sama dengan biaya iklan</p><div class="legenda"><span><i style="background:var(--netral)"></i>Biaya iklan</span><span><i style="background:var(--c1)"></i>Donasi web</span></div><div class="grafik" data-grafik="iklan"></div></div>
-      <div class="kartu"><h2>ROAS per bulan</h2><p>ROAS menghitung semua donasi web. ROAS klaim Ads hanya transaksi yang ditandai Ads.</p><div class="gulir"><table data-tabel="iklan"></table></div></div></section>
+      <div class="kartu"><h2>ROAS per bulan</h2><p>ROAS menghitung semua donasi web. ROAS klaim Ads hanya transaksi yang ditandai Ads. Tanda ▼ berarti di bawah 1: donasi lebih kecil dari biaya iklan.</p><div class="gulir"><table data-tabel="iklan"></table></div></div></section>
     <section id="s-kategori" data-judul="Kategori" hidden><div class="kartu"><h2>Himpunan per kategori program</h2><p>Web dan CRM</p><div class="grafik" data-grafik="kategori"></div></div></section>
     <section id="s-program" data-judul="Program" hidden><div class="kartu"><h2>Donasi per program</h2><p>Urut dari donasi terbesar, web dan CRM</p><div class="gulir"><table data-tabel="program"></table></div></div></section>
     <section id="s-metode" data-judul="Metode pembayaran" hidden><div class="kartu"><h2>Metode pembayaran web</h2><p>Dibayar berarti porsi transaksi yang selesai dibayar</p><div class="gulir"><table data-tabel="metode"></table></div></div></section>
-    <section id="s-advertiser" data-judul="Advertiser" hidden><div class="orang" id="orang"></div><div class="kartu"><h2>Donasi dan biaya iklan per program</h2><p>Warna menandai advertiser. Urut dari biaya iklan terbesar</p><div class="gulir"><table data-tabel="advertiser"></table></div></div></section>
+    <section id="s-advertiser" data-judul="Advertiser" hidden><div class="orang" id="orang"></div><div class="kartu"><h2>Donasi dan biaya iklan per program</h2><p>Warna menandai advertiser. Urut dari biaya iklan terbesar. Tanda ▼ berarti donasi lebih kecil dari biaya iklan.</p><div class="gulir"><table data-tabel="advertiser"></table></div></div></section>
     <section id="s-catatan" data-judul="Cara menghitung" hidden><div class="kartu catatan"><ul>
       <li>Himpunan web hanya transaksi berstatus Paid. Himpunan CRM adalah semua transfer yang dicatat tim CRM.</li>
       <li>Capaian target hanya memakai bulan yang targetnya sudah diisi.</li>
+      <li>Bulan yang belum penuh dibandingkan dengan tanggal yang sama di bulan sebelumnya, dan hanya untuk donasi web.</li>
       <li>ROAS adalah donasi web dibagi biaya iklan. Jika biaya iklan baru terisi sebagian bulan, donasinya dihitung pada tanggal yang sama.</li>
       <li>Transaksi tidak dibayar di atas <span data-isi="batas">—</span> tidak dijumlahkan, karena kemungkinan salah input atau uji coba.</li>
       <li>Program dan metode dengan transaksi sangat sedikit digabung menjadi satu baris.</li>
@@ -64,6 +65,6 @@
   </main>
 </div>
 <script src="assets/d3.min.js"></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 </body>
 </html>

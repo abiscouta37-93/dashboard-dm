@@ -43,12 +43,16 @@ tr.adv td{background:color-mix(in srgb,var(--w) 9%,transparent)}tr.adv td:first-
 .orang{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .orang>div{background:var(--kartu);border:1px solid var(--garis);border-top:4px solid var(--w);border-radius:8px;padding:16px 18px}
 .orang h3{margin:0 0 8px;font-size:16px}.orang dl{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0}.orang dt{font-size:13px;color:var(--redup)}.orang dd{margin:0;font-size:20px;font-weight:600}
+.rugi{color:var(--buruk);font-weight:600}.rugi::before{content:"▼ ";font-size:.75em}
+.kpi .maju{height:8px;border-radius:4px;background:var(--grid);margin:6px 0;overflow:hidden}.kpi .maju i{display:block;height:100%;min-width:3px;border-radius:4px;background:var(--c1)}
+.legenda .putus{background:color-mix(in srgb,var(--c1) 25%,transparent);border:1px dashed var(--c1)}
 .kosong{color:var(--redup);margin:0;padding:16px 0}
 .catatan ul{margin:0;padding-left:18px;max-width:70ch}.catatan li{margin:8px 0}
 @media(min-width:1300px){
   .dua{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.dua.rata{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dua>.pembuka,.dua>.kpi{grid-column:1/-1;max-width:none}
 }
+@media(min-width:1300px) and (max-width:1650px){.dua.rata{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}.rata th,.rata td{padding-left:5px;padding-right:5px}.rata table{font-size:13px}.rata th{font-size:12px}}
 @media(min-width:1500px){.kpi{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:820px){
   .utama{margin-left:0}.sisi{box-shadow:0 0 30px #0006}

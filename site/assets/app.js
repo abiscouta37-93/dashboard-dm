@@ -2,7 +2,7 @@ const PANJANG=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const num=(x,d=0)=>x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
 const rp=x=>x>=1e9?`Rp${num(x/1e9,2)} M`:x>=1e6?`Rp${num(x/1e6,1)} jt`:x>=1e3?`Rp${num(x/1e3)} rb`:`Rp${num(x)}`;
-const pct=x=>num(x*100,x<.1?1:0)+'%',kali=x=>num(x,2)+'×';
+const pct=x=>num(x*100,x<.1?1:0)+'%',kali=x=>num(x<1?Math.min(x,.99):x,2)+'×';
 const tgl=s=>`${+s.slice(8)} ${PANJANG[+s.slice(5,7)-1]} ${s.slice(0,4)}`;
 let D=null,B=0;
 const kecil=matchMedia('(max-width:820px)'),body=document.body;
@@ -41,13 +41,17 @@ function isi(){
   $$('[data-isi]').forEach(e=>{e.textContent=W[e.dataset.isi];});
   const kartu=[
     ['Total himpunan',rp(r.total),`Web ${rp(r.web)}, CRM ${rp(r.crm)}`,r.perubahan],
-    ['Capaian target',r.capaian===null?'—':pct(r.capaian),r.target?`Target ${rp(r.target)}, periode ${r.periode_target}`:'Target belum diisi'],
-    ['ROAS (donasi web per Rp1 iklan)',r.roas===null?'—':kali(r.roas),r.biaya?`Biaya iklan ${rp(r.biaya)}, ${r.periode_biaya}`:'Biaya iklan belum diisi'],
+    ['Capaian target',r.capaian===null?'—':pct(r.capaian),r.target?`Target ${rp(r.target)}, periode ${r.periode_target}`:'Target belum diisi',null,r.target?{maju:r.capaian,teks:r.capaian<1?`Kurang ${rp(r.target*(1-r.capaian))}`:'Target tercapai'}:null],
+    ['ROAS (donasi web per Rp1 iklan)',r.roas===null?'—':kali(r.roas),r.biaya?`Biaya iklan ${rp(r.biaya)}, ${r.periode_biaya}`:'Biaya iklan belum diisi',null,r.roas!==null&&r.roas<1?{rugi:1}:null],
     ['Transaksi web yang dibayar',r.trx?pct(r.dibayar/r.trx):'—',`${num(r.dibayar)} dari ${num(r.trx)} transaksi`],
     ['Rata-rata donasi web',r.rata===null?'—':rp(r.rata),r.median===null?'':`Median ${rp(r.median)}`],
     ['Donasi web tidak dibayar',rp(r.tak_dibayar),r.tak_wajar?`Di luar ${r.tak_wajar} transaksi di atas ${W.batas}`:'Transaksi kedaluwarsa atau belum selesai']];
-  $('#kpi').replaceChildren(...kartu.map(([k,v,s,u])=>{const d=document.createElement('div'),e=(n,t,c)=>{const x=document.createElement(n);x.textContent=t;if(c)x.className=c;d.append(x);};
-    e('h3',k);e('strong',v);e('p',s);if(typeof u==='number')e('p',`${u<0?'−':'+'}${pct(Math.abs(u))} dari bulan sebelumnya`,u<0?'turun':'naik');return d;}));
+  $('#lgPutus').hidden=!D.bulanan.some(x=>x.sebagian);
+  $('#kpi').replaceChildren(...kartu.map(([k,v,s,u,x])=>{const d=document.createElement('div'),e=(n,t,c)=>{const x=document.createElement(n);x.textContent=t;if(c)x.className=c;d.append(x);};
+    e('h3',k);e('strong',v,x&&x.rugi?'rugi':'');
+    if(x&&x.maju!==undefined){const m=document.createElement('div'),i=document.createElement('i');m.className='maju';i.style.width=Math.min(100,x.maju*100)+'%';m.append(i);d.append(m);e('p',x.teks);}
+    e('p',s);
+    if(typeof u==='number'){const dari=r.pembanding||'bulan sebelumnya';e('p',(r.pembanding?'Web ':'')+(u>9?`${num(u+1)}× ${dari}`:`${u<0?'▼ −':'▲ +'}${pct(Math.abs(u))} dari ${dari}`),u<0?'turun':'naik');}return d;}));
 }
 
 // Warna advertiser tetap sama di semua bulan
@@ -58,7 +62,7 @@ function orang(){
   $('#orang').hidden=!T.size;
   $('#orang').replaceChildren(...[...T].sort((a,b)=>b[1].biaya-a[1].biaya).map(([n,o])=>{const d=document.createElement('div'),h=document.createElement('h3'),s=document.createElement('span'),l=document.createElement('dl');
     d.style.setProperty('--w',warnaAdv(n));s.className='cip';s.textContent=n;h.append(s);
-    [['Donasi',rp(o.donasi)],['Biaya iklan',rp(o.biaya)],['ROAS',o.biaya?kali(o.donasi/o.biaya):'—'],['Program',num(o.n)]].forEach(([k,v])=>{const g=document.createElement('div'),t=document.createElement('dt'),e=document.createElement('dd');t.textContent=k;e.textContent=v;g.append(t,e);l.append(g);});
+    [['Donasi',rp(o.donasi)],['Biaya iklan',rp(o.biaya)],['ROAS',o.biaya?kali(o.donasi/o.biaya):'—'],['Program',num(o.n)]].forEach(([k,v])=>{const g=document.createElement('div'),t=document.createElement('dt'),e=document.createElement('dd');t.textContent=k;e.textContent=v;if(k==='ROAS'&&o.donasi<o.biaya)e.className='rugi';g.append(t,e);l.append(g);});
     d.append(h,l);return d;}));
 }
 
@@ -74,7 +78,7 @@ function tabel(el){
   if(!rows.length){el.createCaption().textContent='Tidak ada data untuk bulan ini.';el.caption.className='kosong ki';return;}
   const h=el.createTHead().insertRow(),b=el.createTBody();
   kol.forEach(([n,,c])=>{const th=document.createElement('th');th.scope='col';th.textContent=n;if(typeof c==='string')th.className='ki';h.append(th);});
-  rows.forEach(r=>{const tr=b.insertRow();if(B&&r.b===B)tr.className='pilih';if(r.advertiser){tr.className='adv';tr.style.setProperty('--w',warnaAdv(r.advertiser));}kol.forEach(([,k,c])=>{const td=tr.insertCell();if(typeof c==='string')td.className=c;const v=typeof k==='function'?k(r):r[k]===null?'—':c(r[k]);if(r.advertiser&&td.cellIndex===0){const s=document.createElement('span');s.className='cip';s.textContent=v;td.append(s);}else td.textContent=v;});});
+  rows.forEach(r=>{const tr=b.insertRow();if(B&&r.b===B)tr.className='pilih';if(r.advertiser){tr.className='adv';tr.style.setProperty('--w',warnaAdv(r.advertiser));}kol.forEach(([nm,k,c])=>{const td=tr.insertCell();if(typeof c==='string')td.className=c;const v=typeof k==='function'?k(r):r[k]===null?'—':c(r[k]);if(r.advertiser&&td.cellIndex===0){const s=document.createElement('span');s.className='cip';s.textContent=v;td.append(s);}else td.textContent=v;if(nm.startsWith('ROAS')&&parseFloat(v.replace(',','.'))<1)td.classList.add('rugi');});});
 }
 
 // Grafik
@@ -97,18 +101,21 @@ function perBulan(el,rows,label,maks,f,lukis,tip){
   const lewat=x.step()<28?2:1;g.append('text').attr('x',r=>x(r.nama)+x.bandwidth()/2).attr('y',H-6).attr('text-anchor','middle').style('font-weight',r=>r.b===B?600:null).text((r,i)=>i%lewat?'':r.nama);
   g.append('rect').attr('x',r=>x(r.nama)-x.step()*.1).attr('width',x.step()).attr('height',H).style('fill','transparent').style('cursor','pointer').on('pointermove',(e,r)=>c.tampil(e,tip(r))).on('pointerleave',c.hapus).on('click',(e,r)=>pilih(B===r.b?0:r.b));
 }
+// Bulan yang belum penuh digambar pucat bergaris putus
+const isian=(s,w)=>s.style('fill',w).filter(r=>r.sebagian).style('fill-opacity',r=>r.b===B?.6:.25).style('stroke',w).style('stroke-dasharray','3 2');
 const G={
   bulan:el=>perBulan(el,D.bulanan,'Himpunan web dan CRM per bulan',r=>r.total,juta,(g,x,y,bw)=>{const w=Math.min(36,bw);
-    g.append('path').attr('d',r=>r.crm&&y(r.web)-y(r.total)>3?`M${x(r)-w/2},${y(0)}V${y(r.web)}h${w}V${y(0)}z`:batang(x(r)-w/2,y(r.web),w,y(0)-y(r.web))).style('fill','var(--c1)');
-    g.append('path').attr('d',r=>batang(x(r)-w/2,y(r.total),w,y(r.web)-y(r.total)-2)).style('fill','var(--c2)');},
-    r=>`${PANJANG[r.b-1]}\nWeb ${rp(r.web)}\nCRM ${rp(r.crm)}\nTotal ${rp(r.total)}`),
+    g.append('path').attr('d',r=>r.crm&&y(r.web)-y(r.total)>3?`M${x(r)-w/2},${y(0)}V${y(r.web)}h${w}V${y(0)}z`:batang(x(r)-w/2,y(r.web),w,y(0)-y(r.web))).call(isian,'var(--c1)');
+    g.append('path').attr('d',r=>batang(x(r)-w/2,y(r.total),w,y(r.web)-y(r.total)-2)).call(isian,'var(--c2)');},
+    r=>`${PANJANG[r.b-1]}${r.sebagian?` (sampai tanggal ${r.sebagian})`:''}\nWeb ${rp(r.web)}\nCRM ${rp(r.crm)}\nTotal ${rp(r.total)}`),
   capaian:el=>perBulan(el,D.bulanan.filter(r=>r.target),'Capaian target per bulan',r=>r.capaian,v=>num(v*100)+'%',(g,x,y,bw)=>{const w=Math.min(36,bw);
     g.append('path').attr('d',r=>batang(x(r)-w/2,y(r.capaian),w,y(0)-y(r.capaian))).style('fill','var(--c1)');
     g.append('text').attr('x',x).attr('y',r=>y(r.capaian)-6).attr('text-anchor','middle').text(r=>num(r.capaian*100)+'%');},
     r=>`${PANJANG[r.b-1]}\nTarget ${rp(r.target)}\nHimpunan ${rp(r.total)}\nCapaian ${pct(r.capaian)}`),
   iklan:el=>perBulan(el,D.bulanan.filter(r=>r.biaya),'Biaya iklan dan donasi web per bulan',r=>Math.max(r.biaya,r.web_periode),juta,(g,x,y,bw)=>{const w=Math.min(30,bw/2-1);
     g.append('path').attr('d',r=>batang(x(r)-w-1,y(r.biaya),w,y(0)-y(r.biaya))).style('fill','var(--netral)');
-    g.append('path').attr('d',r=>batang(x(r)+1,y(r.web_periode),w,y(0)-y(r.web_periode))).style('fill','var(--c1)');},
+    g.append('path').attr('d',r=>batang(x(r)+1,y(r.web_periode),w,y(0)-y(r.web_periode))).style('fill','var(--c1)');
+    g.append('text').attr('x',x).attr('y',r=>y(Math.max(r.biaya,r.web_periode))-6).attr('text-anchor','middle').style('fill',r=>r.roas<1?'var(--buruk)':null).style('font-weight',600).text(r=>bw<44?(r.roas<1?'▼':''):(r.roas<1?'▼ ':'')+kali(r.roas));},
     r=>`${r.periode}\nBiaya iklan ${rp(r.biaya)}\nDonasi web ${rp(r.web_periode)}\nROAS ${kali(r.roas)}`),
   hari(el){const rows=D.harian.filter(r=>!B||+r.tgl.slice(5,7)===B);if(!rows.length){kosong(el);return;}
     const H=tinggi(el),c=kanvas(el,H,'Donasi web per hari'),x=d3.scaleBand(rows.map(r=>r.tgl),[ki,c.W]).paddingInner(rows.length>40?.1:.25),y=d3.scaleLinear([0,d3.max(rows,r=>r.donasi)||1],[H-ba,at]).nice(4),w=Math.min(36,x.bandwidth());

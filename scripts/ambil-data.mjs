@@ -52,10 +52,15 @@ export function olah(S) {
   const paid = web.filter(r => r.dibayar);
   if (!paid.length) throw new Error('Tidak ada transaksi Paid di sheet');
 
+  // Bulan terakhir dianggap belum penuh bila datanya belum sampai akhir bulan.
+  const sampai = web.reduce((a, r) => r.tgl > a ? r.tgl : a, '');
+  const [thn, blnAkhir, hariAkhir] = sampai.split('-').map(Number);
+  const sebagian = b => b === blnAkhir && hariAkhir < new Date(Date.UTC(thn, blnAkhir, 0)).getUTCDate() ? hariAkhir : null;
+
   // Per bulan: target, biaya iklan, dan ROAS pada tanggal yang sama dengan biaya iklannya.
   const bulanan = NAMA.map((nama, i) => {
     const b = i + 1, w = web.filter(r => r.b === b), p = w.filter(r => r.dibayar);
-    const o = {b, nama, web: jumlah(p, 'n'), crm: jumlah(crm.filter(r => r.b === b), 'n'), trx: w.length, dibayar: p.length,
+    const o = {b, nama, sebagian: sebagian(b), web: jumlah(p, 'n'), crm: jumlah(crm.filter(r => r.b === b), 'n'), trx: w.length, dibayar: p.length,
       target: null, biaya: null, periode: '', web_periode: null, roas: null, roas_ads: null, capaian: null};
     o.total = o.web + o.crm;
     for (const r of S.performa) {
@@ -73,7 +78,6 @@ export function olah(S) {
   });
 
   // Per hari: jumlah saja.
-  const sampai = web.reduce((a, r) => r.tgl > a ? r.tgl : a, '');
   const h = new Map();
   for (let t = Date.parse(sampai.slice(0, 4) + '-01-01'); t <= Date.parse(sampai); t += 864e5) h.set(new Date(t).toISOString().slice(0, 10), 0);
   paid.forEach(r => h.has(r.tgl) && h.set(r.tgl, h.get(r.tgl) + r.n));
@@ -91,7 +95,10 @@ export function olah(S) {
   for (let b = 0; b <= 12; b++) {
     const f = r => !b || r.b === b, w = web.filter(f), p = w.filter(r => r.dibayar), c = crm.filter(f), s = bulanan.filter(f);
     const st = s.filter(r => r.target), sb = s.filter(r => r.biaya), un = w.filter(r => !r.dibayar), u = p.map(r => r.n).sort((x, y) => x - y), t = u.length >> 1;
-    const lalu = b > 1 ? bulanan[b - 2].total : 0, total = jumlah(s, 'total');
+    const total = jumlah(s, 'total'), hari = sebagian(b);
+    // Bulan yang belum penuh dibandingkan pada tanggal yang sama. Transfer CRM tidak dipakai karena tanggalnya tidak diambil.
+    const lalu = b < 2 ? 0 : hari ? jumlah(paid.filter(r => r.b === b - 1 && +r.tgl.slice(8) <= hari), 'n') : bulanan[b - 2].total;
+    const kini = hari ? jumlah(p, 'n') : total;
     const P = {}, M = {}, A = {}, K = {};
     const prog = r => { const k = np.get(kp(r)) >= MIN_TRX ? kp(r) : ''; return P[k] ||= {program: k ? ejaan.get(k) : `Program lain (di bawah ${MIN_TRX} transaksi)`, kategori: k ? kat.get(k) || 'Belum dikategorikan' : 'Lainnya', web: 0, crm: 0, trx: 0, dibayar: 0}; };
     w.forEach(r => { const o = prog(r); o.trx++; if (r.dibayar) { o.dibayar++; o.web += r.n; }
@@ -102,7 +109,7 @@ export function olah(S) {
     adv.filter(f).forEach(r => { const o = A[r.advertiser + '|' + r.program] ||= {advertiser: r.advertiser, program: r.program, capaian: 0, biaya: 0}; o.capaian += r.capaian; o.biaya += r.biaya; });
     const rentang = a => !a.length ? '' : a.length === 1 ? a[0].nama : a[0].nama + '–' + a.at(-1).nama;
     periode[b] = {
-      ringkas: {total, web: jumlah(p, 'n'), crm: jumlah(c, 'n'), perubahan: lalu && total ? total / lalu - 1 : null,
+      ringkas: {total, web: jumlah(p, 'n'), crm: jumlah(c, 'n'), perubahan: lalu && kini ? kini / lalu - 1 : null, pembanding: hari && b > 1 ? `1–${hari} ${NAMA[b - 2]}` : '',
         target: st.length ? jumlah(st, 'target') : null, capaian: st.length ? jumlah(st, 'total') / jumlah(st, 'target') : null, periode_target: rentang(st),
         biaya: sb.length ? jumlah(sb, 'biaya') : null, roas: sb.length ? jumlah(sb, 'web_periode') / jumlah(sb, 'biaya') : null,
         periode_biaya: !sb.length ? '' : sb.length === 1 ? sb[0].periode : `${sb[0].awal} ${sb[0].nama} – ${sb.at(-1).akhir} ${sb.at(-1).nama}`,
