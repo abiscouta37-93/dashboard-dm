@@ -6,7 +6,7 @@ body{margin:0;background:var(--dasar);color:var(--teks);font:15px/1.5 "Segoe UI"
 :focus-visible{outline:2px solid var(--c1);outline-offset:2px}
 .sisi{position:fixed;inset:0 auto 0 0;width:232px;background:var(--sisi);color:var(--sisi-teks);padding:20px 12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;z-index:20;visibility:visible}
 .merek{padding:0 12px 18px;display:flex;flex-direction:column}.merek strong{font-size:17px;font-weight:600;color:#fff}.merek span,.segar{font-size:13px;opacity:.8}
-.sisi a{color:inherit;text-decoration:none;padding:9px 12px;border-radius:6px}
+.sisi a{color:inherit;text-decoration:none;padding:11px 12px;min-height:44px;border-radius:6px}
 .sisi a:hover{background:color-mix(in srgb,var(--sisi-aktif) 55%,transparent)}
 .sisi a[aria-current]{background:var(--sisi-aktif);color:#fff;font-weight:600}
 .sisi :focus-visible{outline-color:#fff}
@@ -16,11 +16,11 @@ body{margin:0;background:var(--dasar);color:var(--teks);font:15px/1.5 "Segoe UI"
 .tutup .sisi{transform:translateX(-100%);visibility:hidden}.tutup .utama{margin-left:0}
 .atas{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 24px;background:var(--dasar);border-bottom:1px solid var(--garis)}
 .atas h1{font-size:20px;font-weight:600;margin:0;flex:1 1 auto}
-.ikon{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--garis);border-radius:6px;background:var(--kartu);color:var(--teks);cursor:pointer}
+.ikon{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--garis);border-radius:6px;background:var(--kartu);color:var(--teks);cursor:pointer}
 .alat{display:flex;gap:12px;align-items:center}.alat label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--redup)}
-select{font:inherit;font-size:14px;color:var(--teks);background:var(--kartu);border:1px solid var(--garis);border-radius:6px;padding:7px 8px}
-.mode{display:flex;border:1px solid var(--garis);border-radius:6px;padding:2px;background:var(--kartu)}
-.mode button{border:0;background:none;color:var(--redup);font:inherit;font-size:13px;padding:5px 10px;border-radius:4px;cursor:pointer}
+select{font:inherit;font-size:14px;color:var(--teks);background:var(--kartu);border:1px solid var(--garis);border-radius:6px;padding:7px 8px;min-height:44px}
+.mode{display:flex;border:1px solid var(--garis);border-radius:6px;background:var(--kartu)}
+.mode button{border:0;background:none;color:var(--redup);font:inherit;font-size:13px;padding:5px 12px;min-height:44px;border-radius:5px;cursor:pointer}
 .mode [aria-pressed=true]{background:color-mix(in srgb,var(--c1) 18%,transparent);color:var(--teks);font-weight:600}
 main{padding:24px}
 section{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
@@ -35,7 +35,12 @@ h2{font-size:16px;font-weight:600;margin:0}
 .tip{position:absolute;pointer-events:none;opacity:0;background:var(--kartu);border:1px solid var(--garis);box-shadow:0 3px 12px #0003;border-radius:6px;padding:8px 10px;font-size:13px;white-space:pre-line;max-width:240px;z-index:2}
 .gulir{overflow-x:auto;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-weight:600;font-size:13px;color:var(--redup);text-align:right;white-space:nowrap;padding:8px 10px;border-bottom:1px solid var(--garis)}
+th{font-weight:600;font-size:13px;color:var(--redup);text-align:right;white-space:nowrap;padding:0;border-bottom:1px solid var(--garis)}
+th button{all:unset;box-sizing:border-box;width:100%;min-height:44px;padding:8px 10px;cursor:pointer}th button:hover,th[aria-sort]{color:var(--teks)}th button:focus-visible{outline:2px solid var(--c1);outline-offset:-2px}
+.unduh{float:right;margin:-6px -6px 0 12px;min-height:44px;padding:0 14px;font:inherit;font-size:13px;color:var(--teks);background:none;border:1px solid var(--garis);border-radius:6px;cursor:pointer}.unduh:hover{border-color:var(--c1)}
+.kartu>.grafik,.kartu>.gulir{clear:both}
+.grafik .tanda{fill:none;stroke:var(--teks);stroke-width:1.5;pointer-events:none}
+.sembunyi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 td{text-align:right;white-space:nowrap;padding:9px 10px;border-bottom:1px solid var(--garis)}
 .ki{text-align:left}td.lebar{white-space:normal;min-width:200px;line-height:1.35}tr.pilih td{background:color-mix(in srgb,var(--c1) 13%,transparent)}
 tr.adv td{background:color-mix(in srgb,var(--w) 9%,transparent)}tr.adv td:first-child{box-shadow:inset 4px 0 var(--w);padding-left:16px}
@@ -52,7 +57,7 @@ tr.adv td{background:color-mix(in srgb,var(--w) 9%,transparent)}tr.adv td:first-
   .dua{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.dua.rata{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dua>.pembuka,.dua>.kpi{grid-column:1/-1;max-width:none}
 }
-@media(min-width:1300px) and (max-width:1650px){.dua.rata{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}.rata th,.rata td{padding-left:5px;padding-right:5px}.rata table{font-size:13px}.rata th{font-size:12px}}
+@media(min-width:1300px) and (max-width:1650px){.dua.rata{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)}.rata th button,.rata td{padding-left:5px;padding-right:5px}.rata table{font-size:13px}.rata th{font-size:12px}}
 @media(min-width:1500px){.kpi{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:820px){
   .utama{margin-left:0}.sisi{box-shadow:0 0 30px #0006}

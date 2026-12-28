@@ -7,7 +7,7 @@
 <title>Dashboard Fundraising DM 2026</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b7a5e'/%3E%3Cpath d='M4 12V8m4 4V4m4 8V6' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <script>try{const m=localStorage.getItem('dm-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch{}</script>
-<link rel="stylesheet" href="assets/app.css?v=4">
+<link rel="stylesheet" href="assets/app.css?v=5">
 </head>
 <body>
 <nav class="sisi" id="sisi" aria-label="Menu utama">
@@ -33,6 +33,7 @@
       <div class="mode" role="group" aria-label="Mode tampilan"><button type="button" data-mode-pilih="light">Terang</button><button type="button" data-mode-pilih="dark">Gelap</button></div>
     </div>
   </header>
+  <p id="siar" class="sembunyi" aria-live="polite"></p>
   <main>
     <p id="gagal" class="kosong" hidden>Data gagal dimuat. Muat ulang halaman ini.</p>
     <section class="dua" id="s-ringkasan" data-judul="Ringkasan" hidden>
@@ -49,9 +50,9 @@
       <div class="kartu"><h2>Biaya iklan dan donasi web</h2><p>Donasi dihitung pada tanggal yang sama dengan biaya iklan</p><div class="legenda"><span><i style="background:var(--netral)"></i>Biaya iklan</span><span><i style="background:var(--c1)"></i>Donasi web</span></div><div class="grafik" data-grafik="iklan"></div></div>
       <div class="kartu"><h2>ROAS per bulan</h2><p>ROAS menghitung semua donasi web. ROAS klaim Ads hanya transaksi yang ditandai Ads. Tanda ▼ berarti di bawah 1: donasi lebih kecil dari biaya iklan.</p><div class="gulir"><table data-tabel="iklan"></table></div></div></section>
     <section id="s-kategori" data-judul="Kategori" hidden><div class="kartu"><h2>Himpunan per kategori program</h2><p>Web dan CRM</p><div class="grafik" data-grafik="kategori"></div></div></section>
-    <section id="s-program" data-judul="Program" hidden><div class="kartu"><h2>Donasi per program</h2><p>Urut dari donasi terbesar, web dan CRM</p><div class="gulir"><table data-tabel="program"></table></div></div></section>
-    <section id="s-metode" data-judul="Metode pembayaran" hidden><div class="kartu"><h2>Metode pembayaran web</h2><p>Dibayar berarti porsi transaksi yang selesai dibayar</p><div class="gulir"><table data-tabel="metode"></table></div></div></section>
-    <section id="s-advertiser" data-judul="Advertiser" hidden><div class="orang" id="orang"></div><div class="kartu"><h2>Donasi dan biaya iklan per program</h2><p>Warna menandai advertiser. Urut dari biaya iklan terbesar. Tanda ▼ berarti donasi lebih kecil dari biaya iklan.</p><div class="gulir"><table data-tabel="advertiser"></table></div></div></section>
+    <section id="s-program" data-judul="Program" hidden><div class="kartu"><h2>Donasi per program</h2><p>Web dan CRM. Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="program"></table></div></div></section>
+    <section id="s-metode" data-judul="Metode pembayaran" hidden><div class="kartu"><h2>Metode pembayaran web</h2><p>Dibayar berarti porsi transaksi yang selesai dibayar. Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="metode"></table></div></div></section>
+    <section id="s-advertiser" data-judul="Advertiser" hidden><div class="orang" id="orang"></div><div class="kartu"><h2>Donasi dan biaya iklan per program</h2><p>Warna menandai advertiser. Klik judul kolom untuk mengurutkan. Tanda ▼ berarti donasi lebih kecil dari biaya iklan.</p><div class="gulir"><table data-tabel="advertiser"></table></div></div></section>
     <section id="s-catatan" data-judul="Cara menghitung" hidden><div class="kartu catatan"><ul>
       <li>Himpunan web hanya transaksi berstatus Paid. Himpunan CRM adalah semua transfer yang dicatat tim CRM.</li>
       <li>Capaian target hanya memakai bulan yang targetnya sudah diisi.</li>
@@ -65,6 +66,6 @@
   </main>
 </div>
 <script src="assets/d3.min.js"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>
