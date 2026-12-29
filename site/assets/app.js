@@ -87,7 +87,7 @@ let PK='';
 const progBaris=()=>D.periode[B].program.filter(r=>!PK||r.kategori===PK);
 function isiProg(){const s=$('#progPilih'),a=[...d3.rollup(D.periode[B].program,v=>d3.sum(v,r=>r.total),r=>r.kategori)].sort((x,y)=>y[1]-x[1]).map(x=>x[0]);if(!a.includes(PK))PK='';
   s.replaceChildren(new Option('Semua kategori',''),...a.map(n=>new Option(n,n)));s.value=PK;s.onchange=e=>{PK=e.target.value;jumlahProg();tabel($('[data-tabel=program]'));};jumlahProg();}
-function jumlahProg(){const r=progBaris();$('#progJumlah').textContent=`${num(r.length)} baris, total Rp${num(d3.sum(r,x=>x.total))}`;}
+function jumlahProg(){const r=progBaris();const t=document.createElement('strong');t.textContent=`Rp${num(d3.sum(r,x=>x.total))}`;$('#progJumlah').replaceChildren(`${num(r.length)} baris, total `,t);}
 function kelompok(rows,kunci,isi){const m=new Map();rows.forEach(r=>{const k=kunci(r),o=m.get(k)||{...isi(r),biaya:0,donasi:0,purchase:0};o.biaya+=r.biaya;o.donasi+=r.donasi;o.purchase+=r.purchase;m.set(k,o);});return [...m.values()];}
 const monAkun=()=>kelompok(monBaris(),r=>r.akun,r=>({akun:r.akun})),
   monProgram=()=>kelompok(monBaris(),r=>r.akun+'|'+r.program,r=>({akun:r.akun,program:r.program})),

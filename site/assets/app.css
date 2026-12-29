@@ -166,3 +166,7 @@ tbody tr:hover td:first-child{box-shadow:inset 3px 0 var(--c1)}
 .muat .gulir,.muat .grafik{min-height:260px;border-radius:10px;background:repeating-linear-gradient(var(--garis) 0 14px,transparent 14px 40px);opacity:.55}
 @keyframes denyut{50%{opacity:.25}}
 @media(prefers-reduced-motion:no-preference){.muat .gulir,.muat .grafik{animation:denyut 1.3s ease-in-out infinite}}
+/* Jumlah baris dan total di tengah kartu Program */
+#progJumlah{font-size:15px}#progJumlah strong{font-size:22px;font-weight:700;color:var(--teks);margin-left:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(min-width:821px){#kartuProgram .saring{display:grid;grid-template-columns:1fr auto 1fr}#kartuProgram .saring label{justify-self:start}}
+@media(max-width:820px){#progJumlah{width:100%;text-align:center}}
