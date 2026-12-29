@@ -7,7 +7,7 @@
 <title>Dashboard Fundraising DM 2026</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b7a5e'/%3E%3Cpath d='M4 12V8m4 4V4m4 8V6' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <script>try{const m=localStorage.getItem('dm-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch{}</script>
-<link rel="stylesheet" href="assets/app.css?v=10">
+<link rel="stylesheet" href="assets/app.css?v=11">
 </head>
 <body>
 <nav class="sisi" id="sisi" aria-label="Menu utama">
@@ -58,11 +58,16 @@
       <div class="kartu" style="grid-column:1/-1"><h2>ROAS per akun dan program</h2><p>Baris merah (▼) berarti donasi lebih kecil dari biaya iklan. Purchase adalah hasil yang tercatat di Meta, bukan donasi yang masuk.</p><div class="gulir"><table data-tabel="monprogram"></table></div></div>
       <div class="kartu" style="grid-column:1/-1"><h2>Rincian harian</h2><p>Semua akun dan program digabung per tanggal. Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="monhari"></table></div></div>
     </section>
-    <section id="s-kategori" data-judul="Kategori" hidden><div class="kartu"><h2>Himpunan per kategori program</h2><p>Web dan CRM</p><div class="grafik" data-grafik="kategori"></div></div></section>
+    <section class="dua rata" id="s-kategori" data-judul="Kategori" hidden>
+      <div class="kartu"><h2>Transaksi dibayar per kategori</h2><p>Jumlah transaksi web berstatus Paid. Klik irisan untuk melihat programnya.</p><div class="grafik" data-grafik="pai"></div></div>
+      <div class="kartu"><h2>Rincian kategori</h2><p>Himpunan adalah donasi web dan CRM. Transfer CRM tidak dihitung sebagai transaksi.</p><div class="gulir"><table data-tabel="kategori"></table></div></div>
+      <div class="kartu" id="kartuKatProgram" style="grid-column:1/-1"><h2>Transaksi dibayar per program</h2><p>Porsi dihitung dari semua transaksi dibayar pada periode yang dipilih.</p><div class="saring"><label><span>Kategori</span><select id="katPilih"></select></label></div><div class="gulir"><table data-tabel="katprogram"></table></div></div>
+    </section>
     <section id="s-program" data-judul="Program" hidden><div class="kartu"><h2>Donasi per program</h2><p>Web dan CRM. Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="program"></table></div></div></section>
     <section id="s-metode" data-judul="Metode pembayaran" hidden><div class="kartu"><h2>Metode pembayaran web</h2><p>Dibayar berarti porsi transaksi yang selesai dibayar. Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="metode"></table></div></div></section>
     <section id="s-catatan" data-judul="Cara menghitung" hidden><div class="kartu catatan"><ul>
       <li>Himpunan web hanya transaksi berstatus Paid. Himpunan CRM adalah semua transfer yang dicatat tim CRM.</li>
+      <li>Jumlah transaksi di tab Kategori hanya transaksi web berstatus Paid. Transfer CRM tidak ikut dihitung.</li>
       <li>Capaian target hanya memakai bulan yang targetnya sudah diisi.</li>
       <li>Bulan yang belum penuh dibandingkan dengan tanggal yang sama di bulan sebelumnya, dan hanya untuk donasi web.</li>
       <li>ROAS adalah donasi web dibagi biaya iklan. Jika biaya iklan baru terisi sebagian bulan, donasinya dihitung pada tanggal yang sama.</li>
@@ -75,6 +80,6 @@
   </main>
 </div>
 <script src="assets/d3.min.js"></script>
-<script src="assets/app.js?v=8"></script>
+<script src="assets/app.js?v=9"></script>
 </body>
 </html>
