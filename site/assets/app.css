@@ -159,3 +159,5 @@ tbody tr:hover td:first-child{box-shadow:inset 3px 0 var(--c1)}
 @media(max-width:820px){[data-tabel=katprogram] td.lebar{min-width:150px}[data-tabel=katprogram] th button{white-space:normal}}
 [data-tabel=katprogram] .titik,[data-tabel=katprogram] th:last-child button{padding-left:28px}
 .grafik .angka-iris.gelap{fill:#0b0b0b}
+/* Bagian tidak dibayar pada grafik metode */
+:root{--c1p:color-mix(in srgb,var(--c1) 28%,var(--kartu))}

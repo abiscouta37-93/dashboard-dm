@@ -7,7 +7,7 @@
 <title>Dashboard Fundraising DM 2026</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b7a5e'/%3E%3Cpath d='M4 12V8m4 4V4m4 8V6' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <script>try{const m=localStorage.getItem('dm-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch{}</script>
-<link rel="stylesheet" href="assets/app.css?v=11">
+<link rel="stylesheet" href="assets/app.css?v=12">
 </head>
 <body>
 <nav class="sisi" id="sisi" aria-label="Menu utama">
@@ -64,7 +64,9 @@
       <div class="kartu" id="kartuKatProgram" style="grid-column:1/-1"><h2>Transaksi dibayar per program</h2><p>Porsi dihitung dari semua transaksi dibayar pada periode yang dipilih.</p><div class="saring"><label><span>Kategori</span><select id="katPilih"></select></label></div><div class="gulir"><table data-tabel="katprogram"></table></div></div>
     </section>
     <section id="s-program" data-judul="Program" hidden><div class="kartu"><h2>Donasi per program</h2><p>Web dan CRM. Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="program"></table></div></div></section>
-    <section id="s-metode" data-judul="Metode pembayaran" hidden><div class="kartu"><h2>Metode pembayaran web</h2><p>Dibayar berarti porsi transaksi yang selesai dibayar. Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="metode"></table></div></div></section>
+    <section class="dua rata" id="s-metode" data-judul="Metode pembayaran" hidden>
+      <div class="kartu"><h2>Transaksi per metode</h2><p>Diurutkan dari transaksi dibayar terbanyak. Persen adalah porsi yang selesai dibayar.</p><div class="legenda"><span><i style="background:var(--c1)"></i>Dibayar</span><span><i style="background:var(--c1p)"></i>Tidak dibayar</span></div><div class="grafik" data-grafik="metode"></div></div>
+      <div class="kartu"><h2>Metode pembayaran web</h2><p>Dibayar berarti porsi transaksi yang selesai dibayar. Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="metode"></table></div></div></section>
     <section id="s-catatan" data-judul="Cara menghitung" hidden><div class="kartu catatan"><ul>
       <li>Himpunan web hanya transaksi berstatus Paid. Himpunan CRM adalah semua transfer yang dicatat tim CRM.</li>
       <li>Jumlah transaksi di tab Kategori hanya transaksi web berstatus Paid. Transfer CRM tidak ikut dihitung.</li>
@@ -80,6 +82,6 @@
   </main>
 </div>
 <script src="assets/d3.min.js"></script>
-<script src="assets/app.js?v=9"></script>
+<script src="assets/app.js?v=10"></script>
 </body>
 </html>
