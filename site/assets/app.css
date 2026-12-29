@@ -154,6 +154,7 @@ tbody tr:hover td:first-child{box-shadow:inset 3px 0 var(--c1)}
 .grafik .label-iris{font-size:13px;fill:var(--teks)}.grafik .angka-iris{font-size:14px;font-weight:600;fill:#fff;pointer-events:none}
 .titik::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--w);margin-right:8px}
 #kartuKatProgram .saring{margin-top:12px}#kartuKatProgram .saring label{box-shadow:none}
+#kartuProgram .saring{margin-top:12px;flex-wrap:wrap;gap:8px 14px;align-items:center}#kartuProgram .saring label{box-shadow:none}#progJumlah{font-size:13px;color:var(--redup)}
 @media(prefers-reduced-motion:no-preference){.iris{transition:opacity .18s ease,filter .18s ease}.iris:hover{filter:brightness(1.08)}}
 .grafik svg:focus:not(:focus-visible){outline:none}
 @media(max-width:820px){[data-tabel=katprogram] td.lebar{min-width:150px}[data-tabel=katprogram] th button{white-space:normal}}

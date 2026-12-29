@@ -31,7 +31,7 @@ gelap.addEventListener('change',mode);mode();
 
 // Periode
 ['Semua bulan',...PANJANG].forEach((n,i)=>$('#periode').add(new Option(n,i)));
-function pilih(b){B=b;KT='';$('#periode').value=b;isi();gambar();}
+function pilih(b){B=b;KT='';$('#periode').value=b;isi();isiProg();gambar();}
 $('#periode').onchange=e=>pilih(+e.target.value);
 
 // Angka utama
@@ -58,7 +58,7 @@ function isi(){
 const N=v=>num(v),bln=r=>PANJANG[r.b-1],bagi=(a,b)=>b?a/b:null,T={
   target:[()=>D.bulanan,[['Bulan',bln,'ki',r=>r.b],['Target (Rp)',r=>r.target,N],['Web (Rp)',r=>r.web,N],['CRM (Rp)',r=>r.crm,N],['Himpunan (Rp)',r=>r.total,N],['Capaian',r=>r.capaian,pct]]],
   iklan:[()=>D.bulanan,[['Bulan',bln,'ki',r=>r.b],['Periode iklan',r=>r.periode||'—','ki',r=>r.b],['Biaya iklan (Rp)',r=>r.biaya,N],['Donasi web (Rp)',r=>r.web_periode,N],['ROAS',r=>r.roas,kali],['ROAS klaim Ads',r=>r.roas_ads,kali]]],
-  program:[()=>D.periode[B].program,[['Program',r=>r.program,'ki lebar'],['Kategori',r=>r.kategori,'ki'],['Web (Rp)',r=>r.web,N],['CRM (Rp)',r=>r.crm,N],['Total (Rp)',r=>r.total,N],['Web dibayar',r=>bagi(r.dibayar,r.trx),pct]]],
+  program:[()=>progBaris(),[['Program',r=>r.program,'ki lebar'],['Kategori',r=>r.kategori,'ki'],['Web (Rp)',r=>r.web,N],['CRM (Rp)',r=>r.crm,N],['Total (Rp)',r=>r.total,N],['Web dibayar',r=>bagi(r.dibayar,r.trx),pct]]],
   metode:[()=>D.periode[B].metode,[['Metode',r=>r.metode,'ki'],['Donasi (Rp)',r=>r.donasi,N],['Transaksi dibayar',r=>r.dibayar,N],['Semua transaksi',r=>r.trx,N],['Dibayar',r=>bagi(r.dibayar,r.trx),pct]]],
   // Dua ini hanya untuk unduhan
   hari:[()=>hariTampil(),[['Tanggal',r=>r.tgl,'ki'],['Donasi web (Rp)',r=>r.donasi,N]]]};
@@ -82,6 +82,12 @@ let AK='';
 const monAkunBaris=()=>D.monitor?D.monitor.baris.filter(r=>!AK||r.akun===AK):[],
   monBaris=()=>monAkunBaris().filter(r=>!B||r.b===B);
 function isiAkun(){const sel=$('#akun'),a=D.monitor?[...new Set(D.monitor.baris.map(r=>r.akun))].sort():[];sel.replaceChildren(new Option('Semua akun',''),...a.map(n=>new Option(n,n)));sel.value=AK;$('#s-monitor .saring').hidden=!a.length;sel.onchange=e=>{AK=e.target.value;gambar();};}
+// Halaman Program: saringan kategori sendiri, tetap dipakai saat periode diganti selama kategorinya ada
+let PK='';
+const progBaris=()=>D.periode[B].program.filter(r=>!PK||r.kategori===PK);
+function isiProg(){const s=$('#progPilih'),a=[...d3.rollup(D.periode[B].program,v=>d3.sum(v,r=>r.total),r=>r.kategori)].sort((x,y)=>y[1]-x[1]).map(x=>x[0]);if(!a.includes(PK))PK='';
+  s.replaceChildren(new Option('Semua kategori',''),...a.map(n=>new Option(n,n)));s.value=PK;s.onchange=e=>{PK=e.target.value;jumlahProg();tabel($('[data-tabel=program]'));};jumlahProg();}
+function jumlahProg(){const r=progBaris();$('#progJumlah').textContent=`${num(r.length)} baris, total Rp${num(d3.sum(r,x=>x.total))}`;}
 function kelompok(rows,kunci,isi){const m=new Map();rows.forEach(r=>{const k=kunci(r),o=m.get(k)||{...isi(r),biaya:0,donasi:0,purchase:0};o.biaya+=r.biaya;o.donasi+=r.donasi;o.purchase+=r.purchase;m.set(k,o);});return [...m.values()];}
 const monAkun=()=>kelompok(monBaris(),r=>r.akun,r=>({akun:r.akun})),
   monProgram=()=>kelompok(monBaris(),r=>r.akun+'|'+r.program,r=>({akun:r.akun,program:r.program})),
@@ -123,7 +129,7 @@ function csv(nama){
 [...$$('[data-tabel]').map(e=>[e,e.dataset.tabel]),[$('#s-tren .grafik'),'hari']].forEach(([el,nama])=>{
   const t=document.createElement('button');t.type='button';t.className='unduh';t.dataset.unduh=nama;t.textContent='Unduh CSV';
   t.onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv(nama)],{type:'text/csv;charset=utf-8'}));
-    const perTahun=nama==='target'||nama==='iklan';a.href=u;a.download=`dashboard-dm-${nama}-${B&&!perTahun?PANJANG[B-1].toLowerCase():'semua-bulan'}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+    const perTahun=nama==='target'||nama==='iklan';a.href=u;a.download=`dashboard-dm-${nama}-${nama==='program'&&PK?PK.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-':''}${B&&!perTahun?PANJANG[B-1].toLowerCase():'semua-bulan'}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
   el.closest('.kartu').prepend(t);
 });
 
@@ -259,7 +265,7 @@ function gambar(a=true){if(!D)return;const s=$('main section:not([hidden])');$$(
 new ResizeObserver(()=>{const w=$('main').clientWidth;if(w!==lebarLama){lebarLama=w;gambar(false);}}).observe($('main'));
 let lebarLama=0,tungguUbah;addEventListener('resize',()=>{clearTimeout(tungguUbah);tungguUbah=setTimeout(()=>gambar(false),120);});
 
-fetch('data/data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{D=d;isi();isiAkun();halaman();}).catch(e=>{console.error(e);$('#gagal').hidden=false;});
+fetch('data/data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{D=d;isi();isiAkun();isiProg();halaman();}).catch(e=>{console.error(e);$('#gagal').hidden=false;});
 halaman();
 
 // Sorot batang yang dilewati kursor atau jari (hanya efek tampilan; tooltip tetap dari grafik)
