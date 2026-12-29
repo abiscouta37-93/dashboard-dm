@@ -44,10 +44,6 @@ th button{all:unset;box-sizing:border-box;width:100%;min-height:44px;padding:8px
 td{text-align:right;white-space:nowrap;padding:9px 10px;border-bottom:1px solid var(--garis)}
 .ki{text-align:left}td.lebar{white-space:normal;min-width:200px;line-height:1.35}tr.pilih td{background:color-mix(in srgb,var(--c1) 13%,transparent)}
 tr.adv td{background:color-mix(in srgb,var(--w) 9%,transparent)}tr.adv td:first-child{box-shadow:inset 4px 0 var(--w);padding-left:16px}
-.cip{display:inline-flex;align-items:center;gap:7px;font-weight:600}.cip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--w)}
-.orang{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
-.orang>div{background:var(--kartu);border:1px solid var(--garis);border-top:4px solid var(--w);border-radius:8px;padding:16px 18px}
-.orang h3{margin:0 0 8px;font-size:16px}.orang dl{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0}.orang dt{font-size:13px;color:var(--redup)}.orang dd{margin:0;font-size:20px;font-weight:600}
 .rugi{color:var(--buruk);font-weight:600}.rugi::before{content:"▼ ";font-size:.75em}
 .kpi .maju{height:8px;border-radius:4px;background:var(--grid);margin:6px 0;overflow:hidden}.kpi .maju i{display:block;height:100%;min-width:3px;border-radius:4px;background:var(--c1)}
 .legenda .putus{background:color-mix(in srgb,var(--c1) 25%,transparent);border:1px dashed var(--c1)}
@@ -66,3 +62,4 @@ tr.adv td{background:color-mix(in srgb,var(--w) 9%,transparent)}tr.adv td:first-
   .alat{width:100%;justify-content:space-between}
 }
 @media(prefers-reduced-motion:no-preference){.sisi{transition:transform .2s ease-out,visibility .2s}}
+.saring{grid-column:1/-1}.saring label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--redup)}

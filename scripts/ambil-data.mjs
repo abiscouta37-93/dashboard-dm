@@ -12,7 +12,6 @@ const RENTANG = {
   performa: "'Performance DM'!A5:H60", kategori: 'rekap!B2:C102',
   roas: 'rekap_monitor_roas!A1:G',
 };
-const ADV = 'advertiser!A3:F'; // tab ini opsional: bila tidak ada, tabel advertiser dikosongkan
 const BATAS_WAJAR = 20_000_000; // transaksi tidak dibayar di atas ini dianggap salah input
 const MIN_TRX = 5;              // program/metode dengan transaksi lebih sedikit digabung
 const NAMA = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -38,9 +37,7 @@ async function dariSheet() {
   const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values:batchGet?${q}`, {headers: {authorization: 'Bearer ' + access_token}});
   if (!r.ok) throw new Error('Sheet tidak bisa dibaca (' + r.status + '). Pastikan sheet dibagikan ke email akun robot.');
   const {valueRanges} = await r.json();
-  const a = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(ADV)}`, {headers: {authorization: 'Bearer ' + access_token}});
-  const adv = a.ok ? (await a.json()).values || [] : [];
-  return {...Object.fromEntries(Object.keys(RENTANG).map((k, i) => [k, valueRanges[i].values || []])), adv};
+  return Object.fromEntries(Object.keys(RENTANG).map((k, i) => [k, valueRanges[i].values || []]));
 }
 
 export function olah(S) {
@@ -49,7 +46,6 @@ export function olah(S) {
   const [ca, cp, cb] = kolom('crm', S.crm[0], ['Amount','Program','Bln']);
   kolom('webdonol', S.webtgl[0], ['Tgl']);
   kolom('Performance DM', S.performa[0], ['TIM','TARGET','BIAYA IKLAN']);
-  if (S.adv?.length) kolom('advertiser', S.adv[0], ['Bulan','Advertiser','Campaign','Capaian','Biaya Iklan']);
 
   const tanggal = r => { const m = /^(\d+)-(\w{3})-(\d{4})$/.exec(String(r?.[0] || '').trim()); return m ? `${m[3]}-${String(bulan(m[2])).padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
   const web = S.web.map((r, i) => i && r[ws] ? {n: angka(r[wa]), metode: r[wm] || 'Tidak diisi', program: (r[wp] || '').trim(), dibayar: r[ws] === 'Paid', b: bulan(r[wb]), ads: r[wk] === 'Ads', tgl: tanggal(S.webtgl[i])} : null).filter(Boolean);
@@ -94,8 +90,6 @@ export function olah(S) {
   const kat = new Map(); S.kategori.forEach(r => { const k = (r[0] || '').trim().toLowerCase(); if (k && r[1] && !kat.has(k)) kat.set(k, r[1].trim()); });
   const ejaan = new Map(); [...web, ...crm].forEach(r => ejaan.has(kp(r)) || ejaan.set(kp(r), r.program));
 
-  const adv = (S.adv || []).slice(1).filter(r => r[0] && r[1] && r[2]).map(r => ({b: bulan(r[0]), advertiser: r[1].trim(), program: r[2].trim(), capaian: angka(r[3]), biaya: angka(r[4])}));
-
   const periode = {};
   for (let b = 0; b <= 12; b++) {
     const f = r => !b || r.b === b, w = web.filter(f), p = w.filter(r => r.dibayar), c = crm.filter(f), s = bulanan.filter(f);
@@ -104,14 +98,13 @@ export function olah(S) {
     // Bulan yang belum penuh dibandingkan pada tanggal yang sama. Transfer CRM tidak dipakai karena tanggalnya tidak diambil.
     const lalu = b < 2 ? 0 : hari ? jumlah(paid.filter(r => r.b === b - 1 && +r.tgl.slice(8) <= hari), 'n') : bulanan[b - 2].total;
     const kini = hari ? jumlah(p, 'n') : total;
-    const P = {}, M = {}, A = {}, K = {};
+    const P = {}, M = {}, K = {};
     const prog = r => { const k = np.get(kp(r)) >= MIN_TRX ? kp(r) : ''; return P[k] ||= {program: k ? ejaan.get(k) : `Program lain (di bawah ${MIN_TRX} transaksi)`, kategori: k ? kat.get(k) || 'Belum dikategorikan' : 'Lainnya', web: 0, crm: 0, trx: 0, dibayar: 0}; };
     w.forEach(r => { const o = prog(r); o.trx++; if (r.dibayar) { o.dibayar++; o.web += r.n; }
       const n = samaMetode(r.metode), k = nm.get(n) >= MIN_TRX ? n : 'Metode lain', m = M[k] ||= {metode: k, donasi: 0, trx: 0, dibayar: 0}; m.trx++; if (r.dibayar) { m.dibayar++; m.donasi += r.n; } });
     c.forEach(r => { prog(r).crm += r.n; });
     const program = Object.values(P).map(o => ({...o, total: o.web + o.crm})).filter(o => o.total).sort((x, y) => y.total - x.total);
     program.forEach(o => { K[o.kategori] = (K[o.kategori] || 0) + o.total; });
-    adv.filter(f).forEach(r => { const o = A[r.advertiser + '|' + r.program] ||= {advertiser: r.advertiser, program: r.program, capaian: 0, biaya: 0}; o.capaian += r.capaian; o.biaya += r.biaya; });
     const rentang = a => !a.length ? '' : a.length === 1 ? a[0].nama : a[0].nama + '–' + a.at(-1).nama;
     periode[b] = {
       ringkas: {total, web: jumlah(p, 'n'), crm: jumlah(c, 'n'), perubahan: lalu && kini ? kini / lalu - 1 : null, pembanding: hari && b > 1 ? `1–${hari} ${NAMA[b - 2]}` : '',
@@ -122,8 +115,7 @@ export function olah(S) {
         median: u.length ? (u.length % 2 ? u[t] : (u[t - 1] + u[t]) / 2) : null,
         tak_dibayar: jumlah(un.filter(r => r.n <= BATAS_WAJAR), 'n'), tak_wajar: un.filter(r => r.n > BATAS_WAJAR).length},
       program, metode: Object.values(M).sort((x, y) => y.donasi - x.donasi),
-      kategori: Object.entries(K).map(([kategori, total]) => ({kategori, total})).sort((x, y) => y.total - x.total),
-      advertiser: Object.values(A).sort((x, y) => y.biaya - x.biaya),
+      kategori: Object.entries(K).map(([kategori, total]) => ({kategori, total})).sort((x, y) => y.total - x.total)
     };
   }
   return {diperbarui: new Date().toISOString(), sampai, batas_wajar: BATAS_WAJAR, monitor: S.roas?.length ? olahMonitor(S.roas) : null, bulanan, harian: [...h].map(([tgl, donasi]) => ({tgl, donasi})), periode};

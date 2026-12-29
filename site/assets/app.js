@@ -54,33 +54,23 @@ function isi(){
     if(typeof u==='number'){const dari=r.pembanding||'bulan sebelumnya';e('p',(r.pembanding?'Web ':'')+(u>9?`${num(u+1)}× ${dari}`:`${u<0?'▼ −':'▲ +'}${pct(Math.abs(u))} dari ${dari}`),u<0?'turun':'naik');}return d;}));
 }
 
-// Warna advertiser tetap sama di semua bulan
-const WARNA=['var(--c3)','var(--c2)','var(--c1)'];
-const warnaAdv=n=>WARNA[[...new Set(D.periode[0].advertiser.map(r=>r.advertiser))].sort().indexOf(n)]||'var(--netral)';
-function orang(){
-  const T=new Map();D.periode[B].advertiser.forEach(r=>{const o=T.get(r.advertiser)||{donasi:0,biaya:0,n:0};o.donasi+=r.capaian;o.biaya+=r.biaya;o.n++;T.set(r.advertiser,o);});
-  $('#orang').hidden=!T.size;
-  $('#orang').replaceChildren(...[...T].sort((a,b)=>b[1].biaya-a[1].biaya).map(([n,o])=>{const d=document.createElement('div'),h=document.createElement('h3'),s=document.createElement('span'),l=document.createElement('dl');
-    d.style.setProperty('--w',warnaAdv(n));s.className='cip';s.textContent=n;h.append(s);
-    [['Donasi',rp(o.donasi)],['Biaya iklan',rp(o.biaya)],['ROAS',o.biaya?kali(o.donasi/o.biaya):'—'],['Program',num(o.n)]].forEach(([k,v])=>{const g=document.createElement('div'),t=document.createElement('dt'),e=document.createElement('dd');t.textContent=k;e.textContent=v;if(k==='ROAS'&&o.donasi<o.biaya)e.className='rugi';g.append(t,e);l.append(g);});
-    d.append(h,l);return d;}));
-}
-
 // Tabel. Tiap kolom: judul, nilai, format angka atau kelas teks, nilai untuk mengurutkan bila berbeda
 const N=v=>num(v),bln=r=>PANJANG[r.b-1],bagi=(a,b)=>b?a/b:null,T={
   target:[()=>D.bulanan,[['Bulan',bln,'ki',r=>r.b],['Target (Rp)',r=>r.target,N],['Web (Rp)',r=>r.web,N],['CRM (Rp)',r=>r.crm,N],['Himpunan (Rp)',r=>r.total,N],['Capaian',r=>r.capaian,pct]]],
   iklan:[()=>D.bulanan,[['Bulan',bln,'ki',r=>r.b],['Periode iklan',r=>r.periode||'—','ki',r=>r.b],['Biaya iklan (Rp)',r=>r.biaya,N],['Donasi web (Rp)',r=>r.web_periode,N],['ROAS',r=>r.roas,kali],['ROAS klaim Ads',r=>r.roas_ads,kali]]],
   program:[()=>D.periode[B].program,[['Program',r=>r.program,'ki lebar'],['Kategori',r=>r.kategori,'ki'],['Web (Rp)',r=>r.web,N],['CRM (Rp)',r=>r.crm,N],['Total (Rp)',r=>r.total,N],['Web dibayar',r=>bagi(r.dibayar,r.trx),pct]]],
   metode:[()=>D.periode[B].metode,[['Metode',r=>r.metode,'ki'],['Donasi (Rp)',r=>r.donasi,N],['Transaksi dibayar',r=>r.dibayar,N],['Semua transaksi',r=>r.trx,N],['Dibayar',r=>bagi(r.dibayar,r.trx),pct]]],
-  advertiser:[()=>D.periode[B].advertiser,[['Advertiser',r=>r.advertiser,'ki'],['Program',r=>r.program,'ki lebar'],['Donasi (Rp)',r=>r.capaian,N],['Biaya iklan (Rp)',r=>r.biaya,N],['ROAS',r=>bagi(r.capaian,r.biaya),kali]]],
   // Dua ini hanya untuk unduhan
   hari:[()=>hariTampil(),[['Tanggal',r=>r.tgl,'ki'],['Donasi web (Rp)',r=>r.donasi,N]]],
   kategori:[()=>D.periode[B].kategori,[['Kategori',r=>r.kategori,'ki'],['Himpunan (Rp)',r=>r.total,N]]]};
 const hariTampil=()=>D.harian.filter(r=>!B||+r.tgl.slice(5,7)===B);
-const urut={target:[0,1],iklan:[0,1],program:[4,-1],metode:[1,-1],advertiser:[3,-1]}; // [kolom, arah]
+const urut={target:[0,1],iklan:[0,1],program:[4,-1],metode:[1,-1]}; // [kolom, arah]
 
 // Monitor ROAS: baris dari tab rekap_monitor_roas, disaring menurut periode
-const monBaris=()=>D.monitor?D.monitor.baris.filter(r=>!B||r.b===B):[];
+let AK='';
+const monAkunBaris=()=>D.monitor?D.monitor.baris.filter(r=>!AK||r.akun===AK):[],
+  monBaris=()=>monAkunBaris().filter(r=>!B||r.b===B);
+function isiAkun(){const sel=$('#akun'),a=D.monitor?[...new Set(D.monitor.baris.map(r=>r.akun))].sort():[];sel.replaceChildren(new Option('Semua akun',''),...a.map(n=>new Option(n,n)));sel.value=AK;$('.saring').hidden=!a.length;sel.onchange=e=>{AK=e.target.value;gambar();};}
 function kelompok(rows,kunci,isi){const m=new Map();rows.forEach(r=>{const k=kunci(r),o=m.get(k)||{...isi(r),biaya:0,donasi:0,purchase:0};o.biaya+=r.biaya;o.donasi+=r.donasi;o.purchase+=r.purchase;m.set(k,o);});return [...m.values()];}
 const monAkun=()=>kelompok(monBaris(),r=>r.akun,r=>({akun:r.akun})),
   monProgram=()=>kelompok(monBaris(),r=>r.akun+'|'+r.program,r=>({akun:r.akun,program:r.program})),
@@ -104,11 +94,11 @@ function tabel(el){
     if(i===iu){th.setAttribute('aria-sort',arah>0?'ascending':'descending');const p=document.createElement('span');p.setAttribute('aria-hidden','true');p.textContent=arah>0?' ↑':' ↓';t.append(p);}
     t.onclick=()=>{urut[nama]=[i,i===iu?-arah:typeof c==='string'?1:-1];tabel(el);$$('th button',el)[i].focus();};
     th.append(t);h.append(th);});
-  rows.forEach(r=>{const tr=b.insertRow();if(B&&r.b===B)tr.className='pilih';if(r.advertiser){tr.className='adv';tr.style.setProperty('--w',warnaAdv(r.advertiser));}
+  rows.forEach(r=>{const tr=b.insertRow();if(B&&r.b===B)tr.className='pilih';
     kol.forEach(([nm,k,c],i)=>{const td=tr.insertCell(),v=k(r);
       if(typeof c==='string')td.className=c;
       const teks=v===null?'—':typeof c==='string'?v:c(v);
-      if(r.advertiser&&i===0){const s=document.createElement('span');s.className='cip';s.textContent=teks;td.append(s);}else td.textContent=teks;
+      td.textContent=teks;
       if(nm.startsWith('ROAS')&&v!==null&&v<1)td.classList.add('rugi');});});
 }
 
@@ -212,9 +202,9 @@ function kpiMon(){
   const awal=rows.reduce((a,r)=>r.tgl<a?r.tgl:a,rows[0].tgl),akhir=rows.reduce((a,r)=>r.tgl>a?r.tgl:a,rows[0].tgl);
   const prog=monProgram().filter(r=>r.biaya>0),rugi=prog.filter(r=>r.donasi<r.biaya),biayaRugi=jml(rugi,'biaya');
   // Tujuh hari terakhir dibanding tujuh hari sebelumnya, dihitung dari tanggal terakhir data
-  const t=Date.parse(m.sampai),hariKe=r=>Math.floor((t-Date.parse(r.tgl))/864e5),semua=m.baris,
+  const t=Date.parse(m.sampai),hariKe=r=>Math.floor((t-Date.parse(r.tgl))/864e5),semua=monAkunBaris(),
     a7=semua.filter(r=>hariKe(r)<7),b7=semua.filter(r=>hariKe(r)>=7&&hariKe(r)<14),r7=rasio(jml(a7,'donasi'),jml(a7,'biaya')),rb=rasio(jml(b7,'donasi'),jml(b7,'biaya'));
-  $('#monPembuka').textContent=`Biaya iklan ${rp(biaya)} menghasilkan donasi ${rp(donasi)} pada ${tgl(awal)}${awal===akhir?'':' sampai '+tgl(akhir)} (${num(hari)} hari). ROAS gabungan ${roas===null?'—':kali(roas)}.`;
+  $('#monPembuka').textContent=`Biaya iklan ${rp(biaya)} menghasilkan donasi ${rp(donasi)} pada ${tgl(awal)}${awal===akhir?'':' sampai '+tgl(akhir)} (${num(hari)} hari). ROAS gabungan ${roas===null?'—':kali(roas)}.${AK?` Hanya akun ${AK}.`:''}`;
   const kartu=[
     ['Biaya iklan',rp(biaya),`${num(hari)} hari, ${num(new Set(rows.map(r=>r.akun)).size)} akun iklan`],
     ['Donasi',rp(donasi),`${num(purchase)} purchase tercatat di Meta`],
@@ -225,9 +215,9 @@ function kpiMon(){
   $('#kpiMon').replaceChildren(...kartu.map(([k,v,s,r])=>{const d=document.createElement('div'),e=(n,x,c)=>{const o=document.createElement(n);o.textContent=x;if(c)o.className=c;d.append(o);};e('h3',k);e('strong',v,r?'rugi':'');e('p',s);return d;}));
 }
 function kosong(el){const p=document.createElement('p');p.className='kosong';p.textContent='Tidak ada data untuk bulan ini.';el.replaceChildren(p);}
-function gambar(){if(!D)return;const s=$('main section:not([hidden])');$$('[data-grafik]',s).forEach(e=>G[e.dataset.grafik](e));$$('[data-tabel]',s).forEach(tabel);$$('[data-unduh]',s).forEach(t=>{t.hidden=!T[t.dataset.unduh][0]().length;});if(s.id==='s-advertiser')orang();if(s.id==='s-monitor')kpiMon();}
+function gambar(){if(!D)return;const s=$('main section:not([hidden])');$$('[data-grafik]',s).forEach(e=>G[e.dataset.grafik](e));$$('[data-tabel]',s).forEach(tabel);$$('[data-unduh]',s).forEach(t=>{t.hidden=!T[t.dataset.unduh][0]().length;});if(s.id==='s-monitor')kpiMon();}
 let lebarLama=0;new ResizeObserver(()=>{const w=$('main').clientWidth;if(w!==lebarLama){lebarLama=w;gambar();}}).observe($('main'));
 let tungguUbah;addEventListener('resize',()=>{clearTimeout(tungguUbah);tungguUbah=setTimeout(gambar,120);});
 
-fetch('data/data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{D=d;isi();halaman();}).catch(e=>{console.error(e);$('#gagal').hidden=false;});
+fetch('data/data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{D=d;isi();isiAkun();halaman();}).catch(e=>{console.error(e);$('#gagal').hidden=false;});
 halaman();
