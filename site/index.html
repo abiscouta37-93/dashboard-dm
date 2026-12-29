@@ -7,7 +7,7 @@
 <title>Dashboard Fundraising DM 2026</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b7a5e'/%3E%3Cpath d='M4 12V8m4 4V4m4 8V6' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
 <script>try{const m=localStorage.getItem('dm-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch{}</script>
-<link rel="stylesheet" href="assets/app.css?v=15">
+<link rel="stylesheet" href="assets/app.css?v=16">
 </head>
 <body>
 <nav class="sisi" id="sisi" aria-label="Menu utama">
@@ -17,6 +17,7 @@
   <a href="#target">Target dan capaian</a>
   <a href="#iklan">Iklan dan ROAS</a>
   <a href="#monitor">Monitor ROAS</a>
+  <a href="#odoo">Rekap Odoo</a>
   <a href="#kategori">Kategori</a>
   <a href="#program">Program</a>
   <a href="#metode">Metode pembayaran</a>
@@ -58,6 +59,14 @@
       <div class="kartu" style="grid-column:1/-1"><h2>ROAS per akun dan program</h2><p>Baris merah (▼) berarti donasi lebih kecil dari biaya iklan. Purchase adalah hasil yang tercatat di Meta, bukan donasi yang masuk.</p><div class="gulir"><table data-tabel="monprogram"></table></div></div>
       <div class="kartu" style="grid-column:1/-1"><h2>Rincian harian</h2><p>Semua akun dan program digabung per tanggal. Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="monhari"></table></div></div>
     </section>
+    <section class="dua rata" id="s-odoo" data-judul="Rekap Odoo" hidden>
+      <p class="pembuka" id="odooPembuka"></p>
+      <div class="kpi" id="kpiOdoo"></div>
+      <div class="kartu"><h2>Donasi Paid per bulan</h2><p>Nominal transaksi berstatus Paid dari Odoo, berdasarkan tanggal dibuat. Rekap ini tidak mengikuti filter periode.</p><div class="grafik" data-grafik="odoo"></div></div>
+      <div class="kartu"><h2>Bulan dan status</h2><p>Jumlah transaksi dan nominal per status. Nominal Expired bukan potensi donasi.</p><div class="gulir"><table data-tabel="odoobulan"></table></div></div>
+      <div class="kartu"><h2>Paid per program</h2><p>Klik judul kolom untuk mengurutkan.</p><div class="gulir"><table data-tabel="odooprogram"></table></div></div>
+      <div class="kartu"><h2>Paid per metode pembayaran</h2><p>Nama metode ditampilkan apa adanya dari Odoo, jadi Shopee Pay dan Shopeepay tetap terpisah.</p><div class="gulir"><table data-tabel="odoometode"></table></div></div>
+    </section>
     <section class="dua rata" id="s-kategori" data-judul="Kategori" hidden>
       <div class="kartu"><h2>Transaksi dibayar per kategori</h2><p>Jumlah transaksi web berstatus Paid. Klik irisan untuk melihat programnya.</p><div class="grafik" data-grafik="pai"></div></div>
       <div class="kartu"><h2>Rincian kategori</h2><p>Himpunan adalah donasi web dan CRM. Transfer CRM tidak dihitung sebagai transaksi.</p><div class="gulir"><table data-tabel="kategori"></table></div></div>
@@ -73,6 +82,7 @@
       <li>Capaian target hanya memakai bulan yang targetnya sudah diisi.</li>
       <li>Bulan yang belum penuh dibandingkan dengan tanggal yang sama di bulan sebelumnya, dan hanya untuk donasi web.</li>
       <li>ROAS adalah donasi web dibagi biaya iklan. Jika biaya iklan baru terisi sebagian bulan, donasinya dihitung pada tanggal yang sama.</li>
+      <li>Rekap Odoo memakai tab rekap_odoo_2026: angka gabungan transaksi Odoo tahun 2026 (tanggal dibuat). Hanya transaksi Paid yang dihitung sebagai donasi. Nominal Expired tidak dipakai.</li>
       <li>Monitor ROAS memakai tab rekap_monitor_roas: biaya iklan (Ads Spend) dan donasi (Total Donasi) per tanggal, akun iklan, dan program. ROAS = donasi dibagi biaya iklan. Purchase adalah hasil yang dihitung Meta dan sering berbeda dari donasi yang benar-benar masuk.</li>
       <li>Transaksi tidak dibayar di atas <span data-isi="batas">—</span> tidak dijumlahkan, karena kemungkinan salah input atau uji coba.</li>
       <li>Program dan metode dengan transaksi sangat sedikit digabung menjadi satu baris.</li>
@@ -82,6 +92,6 @@
   </main>
 </div>
 <script src="assets/d3.min.js"></script>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 </body>
 </html>

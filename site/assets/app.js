@@ -288,9 +288,30 @@ G.metode=el=>{const rows=[...D.periode[B].metode].sort((a,b)=>b.dibayar-a.dibaya
   c.svg.append('g').selectAll('path').data(rows).join('path').attr('d',(r,i)=>r.trx>r.dibayar?d(r.dibayar?x(r.dibayar)+2:0,x(r.trx),i):'').style('fill','var(--c1p)');
   c.svg.append('g').selectAll('rect').data(rows).join('rect').attr('y',(r,i)=>i*b).attr('height',b).attr('width',c.W).style('fill','transparent').on('pointermove pointerdown',(e,r)=>c.tampil(e,tip(r))).on('pointerleave',c.hapus);
   c.kunci(rows.length,i=>({x:1,y:i*b+1,w:c.W-2,h:b-2,t:tip(rows[i])}));};
+
+// Rekap Odoo: angka gabungan dari tab rekap_odoo_2026 (tanpa data pribadi)
+const SBULAN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+Object.assign(T,{
+  odoobulan:[()=>D.odoo?D.odoo.bulan:[],[['Bulan',bln,'ki',r=>r.b],['Checkout (trx)',r=>r.ck_trx,N],['Expired (trx)',r=>r.ex_trx,N],['Expired (Rp)',r=>r.ex,N],['Paid (trx)',r=>r.pd_trx,N],['Paid (Rp)',r=>r.pd,N]]],
+  odooprogram:[()=>D.odoo?D.odoo.program:[],[['Program',r=>r.nama,'ki lebar'],['Transaksi',r=>r.trx,N],['Nominal (Rp)',r=>r.nominal,N]]],
+  odoometode:[()=>D.odoo?D.odoo.metode:[],[['Metode',r=>r.nama,'ki'],['Transaksi',r=>r.trx,N],['Nominal (Rp)',r=>r.nominal,N]]]});
+Object.assign(urut,{odoobulan:[0,1],odooprogram:[2,-1],odoometode:[2,-1]});
+G.odoo=el=>{const rows=D.odoo?D.odoo.bulan:[];if(!rows.length){kosong(el);return;}
+  const H=tinggi(el),c=kanvas(el,H,'Donasi Paid per bulan dari Odoo'),x=d3.scaleBand(rows.map(r=>r.b),[ki,c.W]).paddingInner(.25),
+    y=d3.scaleLinear([0,d3.max(rows,r=>r.pd)||1],[H-ba,at]).nice(4),w=Math.min(36,x.bandwidth()),
+    tip=r=>`${PANJANG[r.b-1]}\nPaid ${rp(r.pd)}\n${num(r.pd_trx)} transaksi`;
+  sumbu(c,y,juta);c.svg.append('g').selectAll('path').data(rows).join('path').attr('d',r=>batang(x(r.b)+(x.bandwidth()-w)/2,y(r.pd),w,y(0)-y(r.pd))).style('fill','var(--c1)');
+  c.svg.append('g').selectAll('text').data(rows).join('text').attr('x',r=>x(r.b)+x.bandwidth()/2).attr('y',H-6).attr('text-anchor','middle').text(r=>SBULAN[r.b-1]);
+  c.svg.append('rect').attr('x',ki).attr('width',Math.max(0,c.W-ki)).attr('height',H).style('fill','transparent').on('pointermove pointerdown',e=>{const r=rows[Math.max(0,Math.min(rows.length-1,Math.floor((d3.pointer(e)[0]-ki)/x.step())))];c.tampil(e,tip(r));}).on('pointerleave',c.hapus);
+  c.kunci(rows.length,i=>({x:x(rows[i].b)-1,y:1,w:x.bandwidth()+2,h:H-2,t:tip(rows[i])}));};
+function kpiOdoo(){const o=D.odoo;$('#kpiOdoo').hidden=$('#odooPembuka').hidden=!o;if(!o)return;
+  const t=(a,k)=>d3.sum(o.bulan,r=>r[k]),pd=t(0,'pd'),pt=t(0,'pd_trx'),semua=pt+t(0,'ex_trx')+t(0,'ck_trx'),ex=t(0,'ex');
+  $('#odooPembuka').textContent=`Odoo mencatat donasi Paid ${rp(pd)} dari ${num(pt)} transaksi pada ${o.awal} sampai ${o.akhir}. Nominal Expired tidak wajar dan tidak dipakai sebagai donasi.`;
+  const kartu=[['Donasi Paid',rp(pd),`${num(pt)} transaksi`],['Rata-rata per transaksi',rp(pd/pt),'Donasi Paid dibagi transaksi Paid'],['Transaksi Paid',pct(pt/semua),`${num(pt)} dari ${num(semua)} transaksi`],['Nominal Expired',rp(ex),'Tidak wajar, bukan potensi donasi',1],['Program ber-donasi',num(o.program.length),'Program dengan transaksi Paid'],['Metode pembayaran',num(o.metode.length),'Metode dengan transaksi Paid']];
+  $('#kpiOdoo').replaceChildren(...kartu.map(([k,v,s,r])=>{const d=document.createElement('div'),e=(n,x,c)=>{const q=document.createElement(n);q.textContent=x;if(c)q.className=c;d.append(q);};e('h3',k);e('strong',v,r?'rugi':'');e('p',s);return d;}));}
 function kosong(el){const p=document.createElement('p');p.className='kosong';p.textContent='Tidak ada data untuk bulan ini.';el.replaceChildren(p);}
 function animasi(s){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;$$('[data-grafik]',s).forEach(e=>{const h=['kategori','metode'].includes(e.dataset.grafik);$$('svg path[style*="fill"]',e).forEach((p,i)=>{p.style.setProperty('--i',Math.min(i,40));p.classList.add('bar-anim');if(h)p.classList.add('mendatar');});$$('svg text',e).forEach(t=>{if(t.closest('g')&&!t.closest('.sumbu'))t.classList.add('teks-anim');});});}
-function gambar(a=true){if(!D)return;const s=$('main section:not([hidden])');$$('[data-grafik]',s).forEach(e=>G[e.dataset.grafik](e));if(a)animasi(s);lebarLama=$('main').clientWidth;$$('[data-tabel]',s).forEach(e=>tabel(e,a,s!==bagianLalu));bagianLalu=s;$$('[data-unduh]',s).forEach(t=>{t.hidden=!T[t.dataset.unduh][0]().length;});if(s.id==='s-monitor')kpiMon();}
+function gambar(a=true){if(!D)return;const s=$('main section:not([hidden])');$$('[data-grafik]',s).forEach(e=>G[e.dataset.grafik](e));if(a)animasi(s);lebarLama=$('main').clientWidth;$$('[data-tabel]',s).forEach(e=>tabel(e,a,s!==bagianLalu));bagianLalu=s;$$('[data-unduh]',s).forEach(t=>{t.hidden=!T[t.dataset.unduh][0]().length;});if(s.id==='s-monitor')kpiMon();if(s.id==='s-odoo')kpiOdoo();}
 new ResizeObserver(()=>{const w=$('main').clientWidth;if(w!==lebarLama){lebarLama=w;gambar(false);}}).observe($('main'));
 let bagianLalu=null,lebarLama=0,tungguUbah;addEventListener('resize',()=>{clearTimeout(tungguUbah);tungguUbah=setTimeout(()=>gambar(false),120);});
 

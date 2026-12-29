@@ -6,11 +6,13 @@
 import {createSign} from 'node:crypto';
 import {readFileSync, writeFileSync} from 'node:fs';
 import {olahMonitor} from './monitor-roas.mjs';
+import {olahOdoo} from './odoo-rekap.mjs';
 
 const RENTANG = {
   web: 'webdonol!H1:P', webtgl: 'webdonol!B1:B', crm: 'crm!E1:H',
   performa: "'Performance DM'!A5:H60", kategori: 'rekap!B2:C102',
   roas: 'rekap_monitor_roas!A1:G',
+  odoo: 'rekap_odoo_2026!A1:G',
 };
 const BATAS_WAJAR = 20_000_000; // transaksi tidak dibayar di atas ini dianggap salah input
 const MIN_TRX = 5;              // program/metode dengan transaksi lebih sedikit digabung
@@ -118,7 +120,7 @@ export function olah(S) {
       kategori: Object.entries(K).map(([kategori, total]) => ({kategori, total})).sort((x, y) => y.total - x.total)
     };
   }
-  return {diperbarui: new Date().toISOString(), sampai, batas_wajar: BATAS_WAJAR, monitor: S.roas?.length ? olahMonitor(S.roas) : null, bulanan, harian: [...h].map(([tgl, donasi]) => ({tgl, donasi})), periode};
+  return {diperbarui: new Date().toISOString(), sampai, batas_wajar: BATAS_WAJAR, monitor: S.roas?.length ? olahMonitor(S.roas) : null, odoo: S.odoo?.length ? olahOdoo(S.odoo) : null, bulanan, harian: [...h].map(([tgl, donasi]) => ({tgl, donasi})), periode};
 }
 
 const i = process.argv.indexOf('--dari');
