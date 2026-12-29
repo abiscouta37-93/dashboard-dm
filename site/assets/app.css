@@ -162,3 +162,7 @@ tbody tr:hover td:first-child{box-shadow:inset 3px 0 var(--c1)}
 .grafik .angka-iris.gelap{fill:#0b0b0b}
 /* Bagian tidak dibayar pada grafik metode */
 :root{--c1p:color-mix(in srgb,var(--c1) 28%,var(--kartu))}
+/* Kerangka saat data masih diambil */
+.muat .gulir,.muat .grafik{min-height:260px;border-radius:10px;background:repeating-linear-gradient(var(--garis) 0 14px,transparent 14px 40px);opacity:.55}
+@keyframes denyut{50%{opacity:.25}}
+@media(prefers-reduced-motion:no-preference){.muat .gulir,.muat .grafik{animation:denyut 1.3s ease-in-out infinite}}
