@@ -222,3 +222,16 @@ let lebarLama=0,tungguUbah;addEventListener('resize',()=>{clearTimeout(tungguUba
 
 fetch('data/data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{D=d;isi();isiAkun();halaman();}).catch(e=>{console.error(e);$('#gagal').hidden=false;});
 halaman();
+
+// Sorot batang yang dilewati kursor atau jari (hanya efek tampilan; tooltip tetap dari grafik)
+(()=>{const cache=new WeakMap();let akhir=null;
+  const ambil=svg=>{let c=cache.get(svg);if(!c){const h=!!svg.querySelector('path.mendatar')||svg.closest('[data-grafik=kategori]')!==null;c={h,b:[...svg.querySelectorAll('path[style*="fill"]')].map(p=>{const k=p.getBBox();return{p,m:h?k.y+k.height/2:k.x+k.width/2,t:h?k.height:k.width};})};cache.set(svg,c);}return c;};
+  const bersih=()=>{if(akhir){akhir.classList.remove('ada-sorot');akhir.querySelectorAll('path.sorot').forEach(p=>p.classList.remove('sorot'));akhir=null;}};
+  document.addEventListener('pointermove',e=>{const svg=e.target.closest&&e.target.closest('.grafik svg');if(!svg){bersih();return;}
+    const r=svg.getBoundingClientRect(),c=ambil(svg);if(!c.b.length)return;const q=c.h?e.clientY-r.top:e.clientX-r.left;
+    let min=1e9;c.b.forEach(o=>min=Math.min(min,Math.abs(o.m-q)));
+    let n=0;c.b.forEach(o=>{const on=Math.abs(o.m-q)<=min+(c.h?2:6);o.p.classList.toggle('sorot',on);if(on)n++;});
+    if(akhir&&akhir!==svg)bersih();akhir=svg;svg.classList.toggle('ada-sorot',n>0);},{passive:true});
+  document.addEventListener('pointerleave',bersih);addEventListener('blur',bersih);
+  new MutationObserver(()=>{akhir=null;}).observe(document.querySelector('main'),{childList:true,subtree:true});
+})();

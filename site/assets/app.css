@@ -73,7 +73,7 @@ main section:not([hidden]){animation:masuk .4s cubic-bezier(.2,.7,.2,1) both}
 .kpi>div,.orang>div{animation:masuk .45s cubic-bezier(.2,.7,.2,1) both;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
 .kpi>div:nth-child(2){animation-delay:.05s}.kpi>div:nth-child(3){animation-delay:.1s}.kpi>div:nth-child(4){animation-delay:.15s}.kpi>div:nth-child(5){animation-delay:.2s}.kpi>div:nth-child(6){animation-delay:.25s}
 .kpi>div:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08);border-color:var(--c1)}
-.bar-anim{transform-box:fill-box;transform-origin:50% 100%;animation:tumbuhY .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*18ms)}
+.bar-anim{transform-box:fill-box;transform-origin:50% 100%;animation:tumbuhY .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*18ms)}
 .bar-anim.mendatar{transform-origin:0 50%;animation-name:tumbuhX}
 .teks-anim{animation:muncul .5s ease .35s both}
 tbody tr{transition:background-color .15s ease}tbody tr:hover{background:color-mix(in srgb,var(--c1) 8%,transparent)}
@@ -128,4 +128,20 @@ td{font-variant-numeric:tabular-nums}
 ::selection{background:color-mix(in srgb,var(--c1) 30%,transparent)}
 @media(max-width:560px){.kpi strong{font-size:26px}.atas h1{font-size:18px}.kartu{padding:16px}}
 @media(prefers-reduced-motion:no-preference){.sisi a[aria-current]{animation:muncul .3s ease both}.kpi>div::before{transform-origin:left;animation:tumbuhX .7s cubic-bezier(.2,.7,.2,1) both}}
+/* ===== Efek saat kursor lewat ===== */
+@media(prefers-reduced-motion:no-preference){
+.grafik svg path[style*="fill"]{transition:opacity .18s ease,transform .22s cubic-bezier(.2,.7,.2,1),filter .18s ease;transform-box:fill-box;transform-origin:50% 100%}
+.grafik svg.ada-sorot path[style*="fill"]:not(.sorot){opacity:.38}
+.grafik svg path.sorot{filter:brightness(1.12) saturate(1.15) drop-shadow(0 3px 6px rgba(0,0,0,.25));transform:scaleY(1.025)}
+.grafik svg path.sorot.mendatar{transform-origin:0 50%;transform:scaleX(1.015) scaleY(1.06)}
+.tip{transition:opacity .15s ease,transform .15s ease;transform:translateY(4px)}
+.tip[style*="opacity: 1"]{transform:none}
+.sisi a{transition:background-color .15s ease,padding-left .18s ease}
+.sisi a:hover:not([aria-current]){padding-left:18px}
+.pembuka{transition:box-shadow .2s ease}.pembuka:hover{box-shadow:var(--bayang)}
+.legenda span{transition:color .15s ease}.legenda span:hover{color:var(--teks)}
+td,th button{transition:background-color .15s ease,color .15s ease}
+tbody tr:hover td{color:var(--teks)}
+tbody tr:hover td:first-child{box-shadow:inset 3px 0 var(--c1)}
+}
 
