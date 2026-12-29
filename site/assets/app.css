@@ -63,3 +63,23 @@ tr.adv td{background:color-mix(in srgb,var(--w) 9%,transparent)}tr.adv td:first-
 }
 @media(prefers-reduced-motion:no-preference){.sisi{transition:transform .2s ease-out,visibility .2s}}
 .saring{grid-column:1/-1}.saring label{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--redup)}
+html{scroll-behavior:smooth}
+@keyframes masuk{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes tumbuhY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes tumbuhX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes muncul{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+main section:not([hidden]){animation:masuk .4s cubic-bezier(.2,.7,.2,1) both}
+.kpi>div,.orang>div{animation:masuk .45s cubic-bezier(.2,.7,.2,1) both;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.kpi>div:nth-child(2){animation-delay:.05s}.kpi>div:nth-child(3){animation-delay:.1s}.kpi>div:nth-child(4){animation-delay:.15s}.kpi>div:nth-child(5){animation-delay:.2s}.kpi>div:nth-child(6){animation-delay:.25s}
+.kpi>div:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.08);border-color:var(--c1)}
+.bar-anim{transform-box:fill-box;transform-origin:50% 100%;animation:tumbuhY .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*18ms)}
+.bar-anim.mendatar{transform-origin:0 50%;animation-name:tumbuhX}
+.teks-anim{animation:muncul .5s ease .35s both}
+tbody tr{transition:background-color .15s ease}tbody tr:hover{background:color-mix(in srgb,var(--c1) 8%,transparent)}
+a,button,select,.ikon{transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .15s ease}
+button:active,.ikon:active{transform:scale(.96)}
+body{transition:background-color .25s ease,color .25s ease}
+.kartu{transition:border-color .2s ease,box-shadow .2s ease}
+}
+
